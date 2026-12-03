@@ -36,6 +36,7 @@ import { classifyInvite } from '@/lib/invite-handler';
 import { dispatchInviteIntent } from '@/lib/invite-dispatcher';
 import { classifyGroupDeepLink } from '@/lib/deep-link';
 import { classifySummaryDeepLink } from '@/lib/summary-deep-link';
+import { classifyRouteDeepLink } from '@/lib/route-deep-link';
 import { legacyHostedUrl } from '@/lib/legacy-hosted-url';
 import { classifyShareIntent, isShareArtifact, sweepShareFiles } from '@/lib/share-inbox';
 import { setPendingShare } from '@/lib/pending-share';
@@ -56,8 +57,12 @@ import '@/lib/i18n';
  *   3. `chara://summary/<period>` (monthly summary push)
  *      → resolve the hosted account and push its summary route. Carries no
  *        server segment; see summary-deep-link.ts.
+ *   4. `chara://<route>` from a notification tap only (e.g. a broadcast's
+ *      `chara://settings/feedback`) → push that server-less route; see
+ *      route-deep-link.ts. Not for `Linking` URLs: Expo Router has already
+ *      mapped those onto the route itself, and a push here would stack it twice.
  */
-function handleDeepLink(url: string | null | undefined): void {
+function handleDeepLink(url: string | null | undefined, fromNotification = false): void {
   if (!url) return;
   const lower = url.toLowerCase();
 
@@ -129,7 +134,7 @@ function handleDeepLink(url: string | null | undefined): void {
         if (__DEV__) {
           console.warn('[deep-link] summary link malformed:', url);
         }
-        break;
+        return;
       case 'ignore':
       default:
         break;
@@ -188,10 +193,16 @@ function handleDeepLink(url: string | null | undefined): void {
         retryDeepLinkOnceLoaded(url);
         return;
       case 'malformed':
+        return;
       case 'ignore':
       default:
-        return;
+        break;
     }
+  }
+
+  if (fromNotification) {
+    const intent = classifyRouteDeepLink(url);
+    if (intent.kind === 'navigate') router.push(intent.href as never);
   }
 
   // Anything else: ignore.
@@ -373,7 +384,7 @@ export default function RootLayout() {
       const data = response?.notification.request.content.data as
         | { url?: unknown }
         | undefined;
-      if (data && typeof data.url === 'string') handleDeepLink(data.url);
+      if (data && typeof data.url === 'string') handleDeepLink(data.url, true);
     });
 
     const appStateSub = AppState.addEventListener('change', (next: AppStateStatus) => {
@@ -394,7 +405,7 @@ export default function RootLayout() {
     // is the canonical place servers stash a route. See spec §15.
     const notifSub = Notifications.addNotificationResponseReceivedListener((response) => {
       const data = response.notification.request.content.data as { url?: unknown } | undefined;
-      if (data && typeof data.url === 'string') handleDeepLink(data.url);
+      if (data && typeof data.url === 'string') handleDeepLink(data.url, true);
     });
 
     return () => {

@@ -80,7 +80,8 @@ Watchtower then recreates `chara-backend`. Delivery also requires the job queue
 ### Via GitHub (recommended)
 
 Actions → **Send broadcast notification** → **Run workflow** → fill in `title`
-and `body` → Run. A `202` means it was queued.
+and `body` (and optionally `url`, see the notes below) → Run. A `202` means
+it was queued.
 
 ### Via curl
 
@@ -93,8 +94,15 @@ curl -X POST "$CHARA_API_URL/api/admin/notify" \
 
 Notes:
 - `title` ≤ 100 chars, `body` ≤ 240 chars; both required.
-- Optional `"url"` deep-links the tap (e.g. `chara://groups/<server>/<id>/settle`);
-  omitted, the tap just opens the app.
+- Optional `"url"` deep-links the tap; omitted, the tap just opens the app.
+  - `chara://<route>` opens any server-less screen by its route path, e.g.
+    `chara://settings/feedback`, `chara://settings/notifications`,
+    `chara://(tabs)/you`. Plain path segments only — no query, no server
+    (`app/lib/route-deep-link.ts`).
+  - Server-scoped links (`chara://groups/<server>/<id>/settle`,
+    `chara://summary/<period>`) are for per-user pushes, not broadcasts.
+  - App builds older than the one that added route links ignore the `url` and
+    just open the app, so the body should still say where to go.
 - Fires to every device once; there is no per-broadcast rate limit, so keep it
   to genuine release notes.
 
