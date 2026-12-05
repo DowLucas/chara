@@ -20,6 +20,7 @@ import { IconButton } from '@/components/IconButton';
 import { MoneyText } from '@/components/MoneyText';
 import { EmptyState } from '@/components/EmptyState';
 import { Text } from '@/components/Text';
+import { fetchAllExpenses } from '@/lib/expense-pages';
 import { apiFor, Expense, GroupStats } from '@/lib/api';
 import { formatDate, formatMinorUnits } from '@/lib/i18n';
 import { aggregateByCategory } from '@/lib/category-stats';
@@ -45,7 +46,7 @@ export default function GroupStatsScreen() {
     if (!groupId) return;
     const [s, e] = await Promise.allSettled([
       api.getGroupStats(groupId),
-      api.listExpenses(groupId),
+      fetchAllExpenses((page) => api.listExpenses(groupId, page)),
     ]);
     if (s.status === 'fulfilled') setStats(s.value);
     if (e.status === 'fulfilled') setExpenses(e.value);
