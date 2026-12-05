@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import {
   View,
   ScrollView,
@@ -48,6 +48,13 @@ import { subscribeGroupChanged, notifyGroupChanged } from '@/lib/group-refresh';
 import { computeStandings, expensesInvolvingMember } from '@/lib/standings';
 import { directionColor, directionOf } from '@/lib/balance-summary';
 import { filterMenuEntries, matchesExpenseQuery } from '@/lib/expense-search';
+import {
+  EXPENSE_PAGE_SIZE,
+  appendExpensePage,
+  hasMoreExpenses,
+  isNearBottom,
+  needsAllExpenses,
+} from '@/lib/expense-pages';
 import { categoryIcon } from '@/lib/categories';
 import { displayHostFor, isMainHostedServer } from '@/lib/server-url';
 import { fontDisplay, fontBody, fontBodyMedium, fontMono, fontMonoMedium, fontSize, spacing } from '@/lib/theme';
@@ -73,6 +80,12 @@ export default function GroupDetailScreen() {
   const user = useAccount(serverUrl)?.user ?? null;
   const [group, setGroup] = useState<Group | null>(null);
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  // The list is fetched a page at a time. A refresh re-fetches everything
+  // already loaded, so it doesn't collapse back to the first page.
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const loadedCount = useRef(0);
+  const loadingMoreRef = useRef(false);
   const [balances, setBalances] = useState<Balance[]>([]);
   const [settlements, setSettlements] = useState<Settlement[]>([]);
   const [suggestions, setSuggestions] = useState<SettlementSuggestion[]>([]);
@@ -153,9 +166,10 @@ export default function GroupDetailScreen() {
 
   const load = useCallback(async () => {
     if (!id || !serverUrl) return;
+    const limit = Math.max(EXPENSE_PAGE_SIZE, loadedCount.current);
     const [g, e, b, p, s] = await Promise.allSettled([
       api.getGroup(id),
-      api.listExpenses(id),
+      api.listExpenses(id, { limit, offset: 0 }),
       api.listGroupBalances(id),
       api.listSettlements(id),
       api.listSettlementSuggestions(id),
@@ -164,7 +178,11 @@ export default function GroupDetailScreen() {
       setGroup(g.value);
       setMembers(g.value.members);
     }
-    if (e.status === 'fulfilled') setExpenses(e.value);
+    if (e.status === 'fulfilled') {
+      setExpenses(e.value);
+      loadedCount.current = e.value.length;
+      setHasMore(hasMoreExpenses(e.value.length, limit));
+    }
     if (b.status === 'fulfilled') setBalances(b.value);
     if (p.status === 'fulfilled') setSettlements(p.value);
     if (s.status === 'fulfilled') setSuggestions(s.value);
@@ -172,6 +190,30 @@ export default function GroupDetailScreen() {
   }, [id, serverUrl]);
 
   useEffect(() => { load(); }, [load]);
+
+  const loadMore = useCallback(async () => {
+    if (!id || !serverUrl || loadingMoreRef.current) return;
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+    try {
+      const page = await api.listExpenses(id, {
+        limit: EXPENSE_PAGE_SIZE,
+        offset: loadedCount.current,
+      });
+      setExpenses((prev) => {
+        const next = appendExpensePage(prev, page);
+        loadedCount.current = next.length;
+        return next;
+      });
+      setHasMore(hasMoreExpenses(page.length, EXPENSE_PAGE_SIZE));
+    } catch {
+      // Stop here rather than retry in a loop; pull to refresh tries again.
+      setHasMore(false);
+    } finally {
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
+    }
+  }, [id, serverUrl]);
 
   // Re-fetch every time the screen regains focus (e.g. returning from the
   // settle flow), so balances + suggestions reflect any settlements the user
@@ -303,6 +345,13 @@ export default function GroupDetailScreen() {
     const bd = sortBy === 'expense_date' ? (b.expense_date ?? b.created_at) : b.created_at;
     return bd.localeCompare(ad);
   });
+
+  // Filter, search and the other sorts work on the loaded list, so pull in
+  // the remaining pages while one of them is on.
+  const wantsAll = needsAllExpenses({ filterPayerId, searchQuery, sortBy });
+  useEffect(() => {
+    if (wantsAll && hasMore && !loadingMore) loadMore();
+  }, [wantsAll, hasMore, loadingMore, loadMore]);
 
   const visibleExpenses = sortedExpenses
     .filter((e) => !filterPayerId || e.paid_by_id === filterPayerId)
@@ -445,6 +494,10 @@ export default function GroupDetailScreen() {
       {/* Only the tab body scrolls. Hero + tabs stay pinned above. */}
       <ScrollView
         style={styles.scroll}
+        scrollEventThrottle={200}
+        onScroll={(ev) => {
+          if (tab === 'overview' && hasMore && isNearBottom(ev.nativeEvent)) loadMore();
+        }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -871,6 +924,11 @@ export default function GroupDetailScreen() {
               </TouchableOpacity>
             );
           })
+        )}
+        {loadingMore && (
+          <View style={styles.listLoading}>
+            <ActivityIndicator color={colors.graphite} />
+          </View>
         )}
           </>
         )}

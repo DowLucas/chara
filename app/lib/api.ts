@@ -1616,8 +1616,13 @@ function buildApi(serverUrl: string) {
       requestOn<{ invite_url: string }>(serverUrl, `/api/groups/${groupId}/invite-link`),
 
     // Expenses
-    listExpenses: (groupId: string) =>
-      requestOn<Expense[]>(serverUrl, `/api/groups/${groupId}/expenses`),
+    listExpenses: (groupId: string, page?: { limit: number; offset: number }) =>
+      requestOn<Expense[]>(
+        serverUrl,
+        page
+          ? `/api/groups/${groupId}/expenses?limit=${page.limit}&offset=${page.offset}`
+          : `/api/groups/${groupId}/expenses`,
+      ),
     getExpense: (groupId: string, expenseId: string) =>
       requestOn<Expense>(serverUrl, `/api/groups/${groupId}/expenses/${expenseId}`),
     createExpense: (groupId: string, input: CreateExpenseInput) =>
