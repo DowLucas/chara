@@ -22,6 +22,10 @@ on:
         description: "Short body / release note"
         required: true
         type: string
+      url:
+        description: "Optional page the tap opens (e.g. chara://settings/feedback)"
+        required: false
+        type: string
 
 # No GITHUB_TOKEN permissions needed — this only calls the external API.
 permissions: {}
@@ -45,6 +49,7 @@ jobs:
           # shell-injection through the title/body inputs.
           TITLE: ${{ inputs.title }}
           BODY: ${{ inputs.body }}
+          LINK_URL: ${{ inputs.url }}
         run: |
           set -euo pipefail
           if [ -z "${API_URL:-}" ]; then
@@ -53,7 +58,7 @@ jobs:
           if [ -z "${ADMIN_API_TOKEN:-}" ]; then
             echo "::error::repo secret ADMIN_API_TOKEN is not set"; exit 1
           fi
-          payload="$(jq -n --arg t "$TITLE" --arg b "$BODY" '{title:$t, body:$b}')"
+          payload="$(jq -n --arg t "$TITLE" --arg b "$BODY" --arg u "${LINK_URL:-}" '{title:$t, body:$b, url:$u}')"
           http_code="$(curl -sS -o response.txt -w '%{http_code}' \
             -X POST "$API_URL/api/admin/notify" \
             -H "Authorization: Bearer $ADMIN_API_TOKEN" \
