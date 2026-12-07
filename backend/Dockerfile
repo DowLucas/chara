@@ -27,7 +27,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} go build \
     -o api ./cmd/api
 
 # Runtime stage
-FROM alpine:3.24
+FROM alpine:3.25
 
 WORKDIR /app
 
