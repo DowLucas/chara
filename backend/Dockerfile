@@ -20,9 +20,11 @@ RUN go mod download
 # Copy source code
 COPY . .
 
-# Build binary with stripping and trimpath
+# Build binary with stripping and trimpath. GIT_SHA is shortened to match the
+# sha-<7 chars> image tag.
+ARG GIT_SHA=dev
 RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} go build \
-    -ldflags="-s -w" \
+    -ldflags="-s -w -X github.com/DowLucas/chara/internal/telemetry.Version=$(echo "$GIT_SHA" | cut -c1-7)" \
     -trimpath \
     -o api ./cmd/api
 

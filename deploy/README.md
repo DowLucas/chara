@@ -17,7 +17,7 @@ cd chara/deploy
 ./setup.sh
 ```
 
-It asks three questions, generates all passwords for you, starts everything
+It asks four questions, generates all passwords for you, starts everything
 and waits until the server is healthy:
 
 | Question | If you're not sure, pick… |
@@ -25,6 +25,7 @@ and waits until the server is healthy:
 | **How will phones reach this server?** | **c) home Wi-Fi only.** Works instantly, nothing to configure. Pick **a)** once you own a domain and want to use Chara away from home — Chara then gets an HTTPS certificate for you automatically. |
 | **How should Chara send email?** | On home Wi-Fi: **b) test mode** — sign-in just works, no email sent. On the internet: **a) SMTP** (test mode lets *anyone* sign in as *anyone*, so the script steers you away from it there). A Gmail "app password" is the easiest SMTP to get. |
 | **Gemini API key?** | Press Enter to skip. Only needed for receipt scanning. |
+| **Send the anonymous ping?** | Your call; Enter means no. See [Anonymous ping](#anonymous-ping). |
 
 At the end it prints the address to type into the app.
 
@@ -84,6 +85,25 @@ If your proxy is itself a container, don't reach for `0.0.0.0`: attach it to the
 `deploy_default` network and proxy to `chara-api:8080` instead.
 
 Every variable is documented in [`.env.example`](.env.example).
+
+## Anonymous ping
+
+Off unless you say yes in `setup.sh` or set `TELEMETRY=true`. It exists so the
+project can tell whether anyone self-hosts. When it's on, your server sends this
+to `chara-api.lurkhuset.com` at startup and then once a week, and nothing else:
+
+```json
+{"instance_id": "K5QXTB2M7ZJ4RWA6NCEYH3VDPG", "version": "10cf7bb", "users": "2-5"}
+```
+
+- `instance_id` is random, generated on your server for this purpose only.
+- `users` is one of `0-1`, `2-5`, `6-20`, `21+`.
+- Chara stores those three values plus when it first and last heard from the
+  server. The IP address isn't stored with them, though as with any web request
+  it can appear in ordinary server logs.
+
+To stop, set `TELEMETRY=false` in `.env` and run `docker compose up -d`. The code
+is in [`backend/internal/telemetry`](../backend/internal/telemetry/telemetry.go).
 
 ## Rules of thumb
 

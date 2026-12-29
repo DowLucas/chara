@@ -32,6 +32,7 @@ import (
 	"github.com/DowLucas/chara/internal/pushsend"
 	"github.com/DowLucas/chara/internal/server"
 	"github.com/DowLucas/chara/internal/storage"
+	"github.com/DowLucas/chara/internal/telemetry"
 )
 
 func main() {
@@ -150,6 +151,11 @@ func main() {
 	// serve any request because ECB is down.
 	syncerCtx, cancelSyncer := context.WithCancel(context.Background())
 	go (&fx.Syncer{Pool: pool}).Run(syncerCtx)
+
+	if cfg.IsSelfHost() && cfg.Telemetry {
+		slog.Info("telemetry: weekly anonymous ping enabled; set TELEMETRY=false to stop it")
+		go (&telemetry.Pinger{Queries: queries, URL: telemetry.DefaultURL}).Run(syncerCtx)
+	}
 
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)

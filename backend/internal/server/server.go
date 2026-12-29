@@ -137,6 +137,14 @@ func newRouter(cfg *config.Config, pool *pgxpool.Pool, queries *db.Queries, jwtS
 		r.Get("/api/public/stats", statsH.Stats)
 	})
 
+	// Opt-in telemetry from self-hosted servers (see internal/telemetry).
+	selfhostPingH := handler.NewSelfhostPingHandler(queries)
+	r.Group(func(r chi.Router) {
+		r.Use(middleware.HostedOnly(cfg))
+		r.Use(middleware.IPRateLimit(30))
+		r.Post("/api/public/selfhost-ping", selfhostPingH.Receive)
+	})
+
 	r.Get("/api/health/liveness", healthH.Liveness)
 	r.Get("/api/health/readiness", healthH.Readiness)
 

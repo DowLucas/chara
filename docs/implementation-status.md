@@ -652,6 +652,20 @@ on selfhost); `internal/wellknown` 1 (both modes); app-side `feature-server` 9.
 
 ---
 
+## Self-host ping (opt-in telemetry)
+
+- [x] Migration 000061: `telemetry_instance` (sender's random id) and
+      `selfhost_pings` (receiver, one row per server)
+- [x] `internal/telemetry`: weekly sender, started only on selfhost with
+      `TELEMETRY=true`
+- [x] `POST /api/public/selfhost-ping` behind `HostedOnly`, rate-limited
+- [x] `setup.sh` question (default no), documented in `deploy/README.md`
+
+**Tests**: `internal/telemetry` 2 unit + 2 integration (exact payload, stable
+id, rejected ping); `internal/handler` 3 integration; `internal/config` 1.
+
+---
+
 ## Integration test coverage
 
 | Handler | Tests | Status |

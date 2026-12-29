@@ -78,6 +78,8 @@ services:
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       # Receipt scanning (optional). Unset = feature hidden in the app.
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Opt-in weekly anonymous ping, see README.md. Anything but "true" = off.
+      TELEMETRY: ${TELEMETRY:-false}
       # Only needed if you also host the web build of the app somewhere.
       ALLOWED_CORS_ORIGINS: ${ALLOWED_CORS_ORIGINS:-}
       # Operator broadcast (POST /api/admin/notify). Unset = endpoint disabled.

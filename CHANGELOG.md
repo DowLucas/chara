@@ -17,6 +17,11 @@ All notable changes to Chara are documented here. Format loosely follows
   turn the notification off in You → Notifications. Chara Cloud only, and only
   when you actually spent something — a quiet month sends nothing.
 
+- **Self-hosters can choose to be counted.** `setup.sh` now asks whether your
+  server may send a weekly anonymous ping: a random ID, the Chara version and a
+  rough user range. It is off unless you say yes. `deploy/README.md` shows the
+  exact contents.
+
 ### Security
 
 - **A sign-in link can no longer add a server behind your back.** Opening a
