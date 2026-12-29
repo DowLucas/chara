@@ -138,3 +138,15 @@ func TestValidate_EmptyAdminTokenStillAllowed(t *testing.T) {
 	c.AdminAPIToken = ""
 	require.NoError(t, c.validate())
 }
+
+func TestLoad_TelemetryIsOffUnlessExactlyTrue(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://unused")
+	t.Setenv("JWT_SECRET", "this-secret-is-thirty-two-chars!!")
+	t.Setenv("DEV_MODE", "true")
+	for value, want := range map[string]bool{"": false, "false": false, "1": false, "yes": false, "true": true} {
+		t.Setenv("TELEMETRY", value)
+		c, err := Load()
+		require.NoError(t, err)
+		assert.Equal(t, want, c.Telemetry, "TELEMETRY=%q", value)
+	}
+}

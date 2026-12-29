@@ -89,6 +89,12 @@ if [ -z "${KEEP_ENV:-}" ]; then
   say "3) Optional: receipt scanning needs a Google Gemini API key (https://aistudio.google.com)."
   GEMINI_API_KEY=$(ask "   Gemini API key (Enter to skip):" "")
 
+  say "4) Optional: may this server be counted? Chara can't otherwise tell if anyone self-hosts."
+  echo "   Sends once a week: a random ID, the Chara version, and a rough user range (like 2-5)."
+  echo "   Never names, emails, your address, or anything about groups and expenses."
+  TELEMETRY=$(envget TELEMETRY); [ "$TELEMETRY" = true ] && tdef=y || tdef=n
+  case "$(ask "   Send the anonymous ping? y or n [$tdef]:" "$tdef")" in y|Y|yes|Yes|YES) TELEMETRY=true ;; *) TELEMETRY=false ;; esac
+
   # Keep secrets from a previous run: the Postgres volume was initialised with
   # the old password and a new JWT secret would sign every phone out.
   JWT_SECRET=$(envget JWT_SECRET);               [ -n "$JWT_SECRET" ]          || JWT_SECRET=$(openssl rand -base64 48 | tr -d '\n')
@@ -108,7 +114,7 @@ if [ -z "${KEEP_ENV:-}" ]; then
     echo "# Written by setup.sh on $(date -u +%Y-%m-%d). See .env.example for every option."
     echo "COMPOSE_FILE=$COMPOSE_FILE"
     for k in BASE_URL CHARA_DOMAIN CHARA_VERSION API_BIND JWT_SECRET POSTGRES_PASSWORD MINIO_ROOT_USER MINIO_ROOT_PASSWORD \
-             SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS SMTP_FROM DEV_MODE TRUSTED_PROXIES GEMINI_API_KEY; do
+             SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS SMTP_FROM DEV_MODE TRUSTED_PROXIES GEMINI_API_KEY TELEMETRY; do
       echo "$k=$(q "${!k}")"
     done
   } > .env

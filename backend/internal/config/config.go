@@ -102,6 +102,11 @@ type Config struct {
 	// instances without the River tables present.
 	RecurringEnabled bool
 
+	// Telemetry opts a self-hosted server in to the weekly anonymous ping
+	// (internal/telemetry). Default off, and only the exact value "true"
+	// turns it on: anything ambiguous must mean no.
+	Telemetry bool
+
 	// SummaryTZ is the IANA zone the monthly summary push fires in — it
 	// goes out on the 1st at 09:00 local. One zone for the whole instance,
 	// not per user: a per-user send window needs a per-user zone the app
@@ -193,6 +198,8 @@ func Load() (*Config, error) {
 		// React Native UI. Self-hosters can opt out with RECURRING_ENABLED=false
 		// (e.g. to skip the River background job system entirely).
 		RecurringEnabled: getEnv("RECURRING_ENABLED", "true") != "false" && getEnv("RECURRING_ENABLED", "true") != "0",
+
+		Telemetry: getEnv("TELEMETRY", "") == "true",
 
 		SummaryTZ: getEnv("SUMMARY_TZ", ""),
 	}

@@ -325,6 +325,14 @@ type RiverQueue struct {
 	UpdatedAt pgtype.Timestamptz `db:"updated_at" json:"updated_at"`
 }
 
+type SelfhostPing struct {
+	InstanceID  string             `db:"instance_id" json:"instance_id"`
+	Version     string             `db:"version" json:"version"`
+	Users       string             `db:"users" json:"users"`
+	FirstSeenAt pgtype.Timestamptz `db:"first_seen_at" json:"first_seen_at"`
+	LastSeenAt  pgtype.Timestamptz `db:"last_seen_at" json:"last_seen_at"`
+}
+
 type SettleReminder struct {
 	GroupID        string             `db:"group_id" json:"group_id"`
 	FromUserID     string             `db:"from_user_id" json:"from_user_id"`
@@ -348,6 +356,11 @@ type Settlement struct {
 	OriginalCurrency pgtype.Text        `db:"original_currency" json:"original_currency"`
 	FxRate           pgtype.Numeric     `db:"fx_rate" json:"fx_rate"`
 	FxAsOf           pgtype.Date        `db:"fx_as_of" json:"fx_as_of"`
+}
+
+type TelemetryInstance struct {
+	Singleton  bool   `db:"singleton" json:"singleton"`
+	InstanceID string `db:"instance_id" json:"instance_id"`
 }
 
 type UsageCounter struct {

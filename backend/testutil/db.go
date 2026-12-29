@@ -128,6 +128,8 @@ func TruncateAll(t *testing.T, pool *pgxpool.Pool) {
 		"usage_counters",
 		"waitlist_signups",
 		"feedback_reports",
+		"telemetry_instance",
+		"selfhost_pings",
 		"users",
 		"fx_rates",
 		// River tables — emptied between tests so leftover jobs don't

@@ -92,7 +92,7 @@ cd chara/deploy
 ./setup.sh
 ```
 
-The script asks three questions, generates every secret, starts the API +
+The script asks four questions, generates every secret, starts the API +
 Postgres + MinIO from the published `ghcr.io/dowlucas/chara-backend` image
 (optionally with Caddy for automatic HTTPS), and prints the address to type into
 the app under **use my server →**. Full walkthrough, manual setup, updates and
