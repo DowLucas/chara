@@ -498,6 +498,7 @@
     "archivePromptTitle": "Zarchiwizować {{name}}?",
     "edit": "Edytuj grupę",
     "emptyAddFirst": "Dodaj pierwszy wydatek",
+    "emptyAddPeople": "Dodaj osoby",
     "emptyBodyImport": "Dodaj swój pierwszy wydatek lub przenieś salda z innej aplikacji.",
     "emptyImport": "Importuj z innej aplikacji",
     "emptyTitle": "Brak wydatków",
@@ -922,6 +923,10 @@
     "shareMessage": "Dołącz do „{{name}}” w Chara: {{link}}"
   },
   "joinConfirm": {
+    "whichOne": "Kim z nich jesteś?",
+    "noneOfThese": "Nikim z nich",
+    "spotTakenTitle": "To imię właśnie zostało zajęte",
+    "spotTakenBody": "Wybierz inne albo „Nikim z nich”.",
     "cancel": "Nie teraz",
     "errorExpired": "Ten link zaproszenia jest już nieważny. Poproś o nowy.",
     "errorGeneric": "Nie udało się załadować tego zaproszenia. Spróbuj ponownie.",
@@ -982,6 +987,11 @@
     "termsOfService": "Regulamin"
   },
   "members": {
+    "addByName": "Dodaj kogoś po imieniu",
+    "addErrorTitle": "Nie udało się dodać: {{name}}",
+    "addNamePlaceholder": "Imię",
+    "addSubmit": "Dodaj",
+    "nameTaken": "W tej grupie jest już {{name}}.",
     "copiedLabel": "Skopiowano link z zaproszeniem",
     "copyLinkLabel": "Kopiuj link z zaproszeniem",
     "count": "członkowie · {{count}}",

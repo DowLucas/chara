@@ -492,6 +492,7 @@
     "archivePromptTitle": "Archiviare {{name}}?",
     "edit": "Modifica gruppo",
     "emptyAddFirst": "Aggiungi la prima spesa",
+    "emptyAddPeople": "Aggiungi persone",
     "emptyBodyImport": "Aggiungi la tua prima spesa, oppure porta qui i tuoi saldi da un’altra app.",
     "emptyImport": "Importa da un’altra app",
     "emptyTitle": "Nessuna spesa",
@@ -896,6 +897,10 @@
     "shareMessage": "Vieni nel gruppo \"{{name}}\" su Chara: {{link}}"
   },
   "joinConfirm": {
+    "whichOne": "Chi sei tra questi?",
+    "noneOfThese": "Nessuno di questi",
+    "spotTakenTitle": "Quel nome è appena stato preso",
+    "spotTakenBody": "Scegline un altro o \"Nessuno di questi\".",
     "cancel": "Non ora",
     "errorExpired": "Questo link di invito non è più valido. Chiedine uno nuovo.",
     "errorGeneric": "Non sono riuscito a caricare l'invito. Riprova.",
@@ -955,6 +960,11 @@
     "termsOfService": "Termini di servizio"
   },
   "members": {
+    "addByName": "Aggiungi qualcuno per nome",
+    "addErrorTitle": "Impossibile aggiungere {{name}}",
+    "addNamePlaceholder": "Nome",
+    "addSubmit": "Aggiungi",
+    "nameTaken": "In questo gruppo c'è già {{name}}.",
     "copiedLabel": "Link d'invito copiato",
     "copyLinkLabel": "Copia link d'invito",
     "count": "membri · {{count}}",

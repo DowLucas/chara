@@ -486,6 +486,7 @@
     "archivePromptTitle": "Arkivér {{name}}?",
     "edit": "Rediger gruppe",
     "emptyAddFirst": "Tilføj første udgift",
+    "emptyAddPeople": "Tilføj personer",
     "emptyBodyImport": "Tilføj din første udgift, eller tag dine saldi med over fra en anden app.",
     "emptyImport": "Importér fra en anden app",
     "emptyTitle": "Ingen udgifter endnu",
@@ -874,6 +875,10 @@
     "shareMessage": "Kom med i \"{{name}}\" på Chara: {{link}}"
   },
   "joinConfirm": {
+    "whichOne": "Hvem af dem er du?",
+    "noneOfThese": "Ingen af dem",
+    "spotTakenTitle": "Navnet er lige blevet taget",
+    "spotTakenBody": "Vælg et andet, eller \"Ingen af dem\".",
     "cancel": "Ikke nu",
     "errorExpired": "Dette invitationslink er ikke gyldigt længere. Bed om et nyt.",
     "errorGeneric": "Kunne ikke hente invitationen. Prøv igen.",
@@ -932,6 +937,11 @@
     "termsOfService": "Servicevilkår"
   },
   "members": {
+    "addByName": "Tilføj en med navn",
+    "addErrorTitle": "Kunne ikke tilføje {{name}}",
+    "addNamePlaceholder": "Navn",
+    "addSubmit": "Tilføj",
+    "nameTaken": "Nogen i gruppen hedder allerede {{name}}.",
     "copiedLabel": "Invitationslink kopieret",
     "copyLinkLabel": "Kopiér invitationslink",
     "count": "medlemmer · {{count}}",

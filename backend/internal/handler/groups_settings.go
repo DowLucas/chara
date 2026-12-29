@@ -554,8 +554,9 @@ func (h *GroupHandler) RemoveMember(w http.ResponseWriter, r *http.Request) {
 	// invite tokens are multi-use and never expire — so without a rotation the
 	// removal is undone by one tap on an old link. Self-leave does not rotate:
 	// leaving is the member's own choice and invalidating everyone else's link
-	// would be collateral damage.
-	if !isSelf {
+	// would be collateral damage. Neither does removing someone added by name:
+	// they were never in the group, and fixing a typo must not void the link.
+	if !isSelf && !target.IsGhost {
 		if _, err := q.RegenerateInviteToken(r.Context(), db.RegenerateInviteTokenParams{
 			ID:                         groupID,
 			InviteToken:                ulid.New(),

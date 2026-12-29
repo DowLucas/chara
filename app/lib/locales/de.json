@@ -486,6 +486,7 @@
     "archivePromptTitle": "{{name}} archivieren?",
     "edit": "Gruppe bearbeiten",
     "emptyAddFirst": "Erste Ausgabe eintragen",
+    "emptyAddPeople": "Personen hinzufügen",
     "emptyBodyImport": "Trag deine erste Ausgabe ein oder bring deine Salden aus einer anderen App mit.",
     "emptyImport": "Aus anderer App importieren",
     "emptyTitle": "Noch keine Ausgaben",
@@ -874,6 +875,10 @@
     "shareMessage": "Tritt „{{name}}“ auf Chara bei: {{link}}"
   },
   "joinConfirm": {
+    "whichOne": "Wer davon bist du?",
+    "noneOfThese": "Niemand davon",
+    "spotTakenTitle": "Der Name wurde gerade vergeben",
+    "spotTakenBody": "Wähle einen anderen oder „Niemand davon“.",
     "cancel": "Nicht jetzt",
     "errorExpired": "Dieser Einladungslink ist nicht mehr gültig. Bitte um einen neuen.",
     "errorGeneric": "Einladung nicht geladen. Bitte nochmal versuchen.",
@@ -932,6 +937,11 @@
     "termsOfService": "Nutzungsbedingungen"
   },
   "members": {
+    "addByName": "Jemanden per Name hinzufügen",
+    "addErrorTitle": "{{name}} konnte nicht hinzugefügt werden",
+    "addNamePlaceholder": "Name",
+    "addSubmit": "Hinzufügen",
+    "nameTaken": "In dieser Gruppe heißt schon jemand {{name}}.",
     "copiedLabel": "Einladungslink kopiert",
     "copyLinkLabel": "Einladungslink kopieren",
     "count": "Mitglieder · {{count}}",

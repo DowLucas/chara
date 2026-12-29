@@ -50,6 +50,10 @@ type Features struct {
 	// than offering a dead end. Absent on older builds → the app hides the
 	// row (version-skew safe).
 	Feedback bool `json:"feedback"`
+	// PlaceholderMembers advertises POST /groups/{id}/members (add someone by
+	// name) and claiming that spot on join. Needs no configuration, so it is
+	// always on; absent on older builds → the app hides it (version-skew safe).
+	PlaceholderMembers bool `json:"placeholder_members"`
 }
 
 func Handler(cfg *config.Config, version string) http.HandlerFunc {
@@ -96,6 +100,8 @@ func buildInfo(cfg *config.Config, version string) InstanceInfo {
 			VoiceExpense:    cfg.HasGemini(),
 			MonthlySummary:  cfg.IsHosted() && cfg.RecurringEnabled,
 			Feedback:        cfg.IsHosted(),
+
+			PlaceholderMembers: true,
 		},
 	}
 }

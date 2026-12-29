@@ -486,6 +486,7 @@
     "archivePromptTitle": "归档 {{name}}？",
     "edit": "编辑群组",
     "emptyAddFirst": "记下第一笔支出",
+    "emptyAddPeople": "添加成员",
     "emptyBodyImport": "记下第一笔支出，或从其他应用迁移你的余额。",
     "emptyImport": "从其他应用导入",
     "emptyTitle": "还没有支出",
@@ -874,6 +875,10 @@
     "shareMessage": "来加入“{{name}}”：{{link}}"
   },
   "joinConfirm": {
+    "whichOne": "哪一个是你？",
+    "noneOfThese": "都不是",
+    "spotTakenTitle": "这个名字刚被选走",
+    "spotTakenBody": "请选择其他名字，或选“都不是”。",
     "cancel": "暂不",
     "errorExpired": "此邀请链接已失效，请索取一个新的。",
     "errorGeneric": "无法加载此邀请，请重试。",
@@ -932,6 +937,11 @@
     "termsOfService": "服务条款"
   },
   "members": {
+    "addByName": "按名字添加成员",
+    "addErrorTitle": "无法添加{{name}}",
+    "addNamePlaceholder": "名字",
+    "addSubmit": "添加",
+    "nameTaken": "群组里已经有人叫{{name}}了。",
     "copiedLabel": "已复制邀请链接",
     "copyLinkLabel": "复制邀请链接",
     "count": "成员 · {{count}} 位",

@@ -17,6 +17,11 @@ All notable changes to Chara are documented here. Format loosely follows
   turn the notification off in You → Notifications. Chara Cloud only, and only
   when you actually spent something — a quiet month sends nothing.
 
+- **Add friends before they have the app.** Add someone to a group by name and
+  start splitting straight away. When they open your invite link they pick
+  their name, and everything already logged for them becomes theirs. This also
+  works for people brought in by an import, who used to show up twice.
+
 - **Self-hosters can choose to be counted.** `setup.sh` now asks whether your
   server may send a weekly anonymous ping: a random ID, the Chara version and a
   rough user range. It is off unless you say yes. `deploy/README.md` shows the

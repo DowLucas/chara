@@ -220,6 +220,7 @@ func newRouter(cfg *config.Config, pool *pgxpool.Pool, queries *db.Queries, jwtS
 		r.Post("/api/groups/{groupID}/unlock", groupH.Unlock)
 		r.Delete("/api/groups/{groupID}/permanent", groupH.PermanentDelete)
 		r.Get("/api/groups/{groupID}/stats", groupH.Stats)
+		r.Post("/api/groups/{groupID}/members", groupH.AddMember)
 		r.Delete("/api/groups/{groupID}/members/{memberID}", groupH.RemoveMember)
 		r.Get("/api/groups/{groupID}/members/{memberID}/can-leave", groupH.CanLeave)
 		r.Get("/api/groups/{groupID}/invite-link", groupH.GetInviteLink)

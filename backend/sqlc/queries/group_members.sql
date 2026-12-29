@@ -47,9 +47,43 @@ UPDATE group_members SET name = $2 WHERE user_id = $1;
 -- reads filter on removed_at IS NULL.
 UPDATE group_members SET removed_at = NOW() WHERE id = $1;
 
+-- name: ListClaimablePlaceholders :many
+-- Members added by name that nobody has claimed yet, offered to people joining
+-- by invite link. is_ghost alone is not enough: deleting an account also
+-- ghosts its rows, keeping their role and name. Those are filtered out by role
+-- (a deleted owner) and by the member_joined event a real member always has.
+-- Keep the conditions in step with ClaimGhostMember.
+SELECT gm.id, gm.name FROM group_members gm
+WHERE gm.group_id = $1
+  AND gm.is_ghost
+  AND gm.role = 'member'
+  AND gm.removed_at IS NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM activity a
+      WHERE a.group_id = gm.group_id
+        AND a.event_type = 'member_joined'
+        AND a.entity_id = gm.id
+  )
+ORDER BY gm.joined_at ASC;
+
 -- name: ClaimGhostMember :one
-UPDATE group_members
-SET user_id  = $2,
-    is_ghost = FALSE
-WHERE id = $1 AND is_ghost = TRUE
-RETURNING *;
+-- Turns a placeholder into the joining user, keeping the row (and so every
+-- expense, split and settlement that points at it). No row means it is not
+-- claimable, or someone else got there first.
+UPDATE group_members gm
+SET user_id   = sqlc.arg(user_id),
+    name      = COALESCE(NULLIF(sqlc.arg(name)::text, ''), gm.name),
+    is_ghost  = FALSE,
+    joined_at = NOW()
+WHERE gm.id = sqlc.arg(id)
+  AND gm.group_id = sqlc.arg(group_id)
+  AND gm.is_ghost
+  AND gm.role = 'member'
+  AND gm.removed_at IS NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM activity a
+      WHERE a.group_id = gm.group_id
+        AND a.event_type = 'member_joined'
+        AND a.entity_id = gm.id
+  )
+RETURNING gm.*;

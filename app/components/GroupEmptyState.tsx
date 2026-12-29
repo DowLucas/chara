@@ -21,9 +21,12 @@ import { Button } from './Button';
 interface Props {
   onAddExpense: () => void;
   onImport: () => void;
+  /** Set while the user is alone in the group: a bill needs someone to split
+   *  with, so adding people becomes the first step. */
+  onAddPeople?: () => void;
 }
 
-export function GroupEmptyState({ onAddExpense, onImport }: Props) {
+export function GroupEmptyState({ onAddExpense, onImport, onAddPeople }: Props) {
   const colors = useColors();
   const styles = useStyles();
   const { t } = useTranslation();
@@ -33,7 +36,16 @@ export function GroupEmptyState({ onAddExpense, onImport }: Props) {
       <Text style={styles.title}>{t('groupDetail.emptyTitle')}</Text>
       <Text style={styles.body}>{t('groupDetail.emptyBodyImport')}</Text>
       <View style={styles.actions}>
-        <Button kind="primary" onPress={onAddExpense} style={styles.button}>
+        {onAddPeople && (
+          <Button kind="primary" onPress={onAddPeople} style={styles.button}>
+            {t('groupDetail.emptyAddPeople')}
+          </Button>
+        )}
+        <Button
+          kind={onAddPeople ? 'secondary' : 'primary'}
+          onPress={onAddExpense}
+          style={styles.button}
+        >
           {t('groupDetail.emptyAddFirst')}
         </Button>
         <Button kind="secondary" onPress={onImport} style={styles.button}>

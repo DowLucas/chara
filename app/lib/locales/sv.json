@@ -486,6 +486,7 @@
     "archivePromptTitle": "Arkivera {{name}}?",
     "edit": "Redigera grupp",
     "emptyAddFirst": "Lägg till första utgiften",
+    "emptyAddPeople": "Lägg till personer",
     "emptyBodyImport": "Lägg till din första utgift, eller ta med dig dina saldon från en annan app.",
     "emptyImport": "Importera från en annan app",
     "emptyTitle": "Inga utgifter ännu",
@@ -874,6 +875,10 @@
     "shareMessage": "Gå med i ”{{name}}” på Chara: {{link}}"
   },
   "joinConfirm": {
+    "whichOne": "Vem av dem är du?",
+    "noneOfThese": "Ingen av dem",
+    "spotTakenTitle": "Namnet togs precis",
+    "spotTakenBody": "Välj ett annat, eller ”Ingen av dem”.",
     "cancel": "Inte nu",
     "errorExpired": "Den här inbjudningslänken gäller inte längre. Be om en ny.",
     "errorGeneric": "Kunde inte ladda inbjudan. Försök igen.",
@@ -932,6 +937,11 @@
     "termsOfService": "Användarvillkor"
   },
   "members": {
+    "addByName": "Lägg till någon med namn",
+    "addErrorTitle": "Kunde inte lägga till {{name}}",
+    "addNamePlaceholder": "Namn",
+    "addSubmit": "Lägg till",
+    "nameTaken": "Någon i gruppen heter redan {{name}}.",
     "copiedLabel": "Inbjudningslänken kopierad",
     "copyLinkLabel": "Kopiera inbjudningslänk",
     "count": "medlemmar · {{count}}",

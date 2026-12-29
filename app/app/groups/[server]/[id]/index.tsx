@@ -862,6 +862,11 @@ export default function GroupDetailScreen() {
           <GroupEmptyState
             onAddExpense={() => router.push(addExpenseHref(serverUrl, id))}
             onImport={() => router.push(importHref(serverUrl, id))}
+            onAddPeople={
+              members.length === 1
+                ? () => router.push(`/groups/${encodeURIComponent(serverUrl)}/${id}/members`)
+                : undefined
+            }
           />
         ) : visibleExpenses.length === 0 ? (
           <Text style={styles.filterEmpty}>

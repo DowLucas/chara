@@ -510,6 +510,7 @@
     "archivePromptTitle": "هل تريد أرشفة {{name}}؟",
     "edit": "تعديل المجموعة",
     "emptyAddFirst": "إضافة أول مصروف",
+    "emptyAddPeople": "إضافة أشخاص",
     "emptyBodyImport": "أضف أول مصروف، أو انقل أرصدتك من تطبيق آخر.",
     "emptyImport": "استيراد من تطبيق آخر",
     "emptyTitle": "لا توجد مصروفات بعد",
@@ -970,6 +971,10 @@
     "shareMessage": "انضم إلى \"{{name}}\" على Chara: {{link}}"
   },
   "joinConfirm": {
+    "whichOne": "أيّ من هؤلاء أنت؟",
+    "noneOfThese": "لا أحد منهم",
+    "spotTakenTitle": "تم اختيار هذا الاسم للتو",
+    "spotTakenBody": "اختر اسمًا آخر أو «لا أحد منهم».",
     "cancel": "ليس الآن",
     "errorExpired": "لم يعد رابط الدعوة هذا صالحًا. اطلب رابطًا جديدًا.",
     "errorGeneric": "تعذر تحميل هذه الدعوة. حاول مرة أخرى.",
@@ -1032,6 +1037,11 @@
     "termsOfService": "شروط الخدمة"
   },
   "members": {
+    "addByName": "إضافة شخص بالاسم",
+    "addErrorTitle": "تعذّرت إضافة {{name}}",
+    "addNamePlaceholder": "الاسم",
+    "addSubmit": "إضافة",
+    "nameTaken": "يوجد بالفعل شخص باسم {{name}} في هذه المجموعة.",
     "copiedLabel": "تم نسخ رابط الدعوة",
     "copyLinkLabel": "نسخ رابط الدعوة",
     "count": "الأعضاء · {{count}}",

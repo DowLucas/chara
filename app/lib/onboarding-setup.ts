@@ -18,7 +18,7 @@ export interface SetupDeps {
   /** Cosmetic, per-device; failures are ignored. */
   setGroupColor(groupId: string, color: string): Promise<void>;
   /** Resolves null when the user is already a member. */
-  joinGroup(token: string): Promise<{ id: string } | null>;
+  joinGroup(token: string, memberId?: string): Promise<{ id: string } | null>;
   save(d: OnboardingDraft): Promise<void>;
 }
 
@@ -89,7 +89,7 @@ export async function runSetup(
     let groupId: string | null;
     let outcome: SetupOutcome;
     if (d.intent === 'join' && d.invite) {
-      groupId = (await deps.joinGroup(d.invite.token))?.id ?? null;
+      groupId = (await deps.joinGroup(d.invite.token, d.invite.memberId))?.id ?? null;
       outcome = groupId ? 'joined' : 'already_member';
     } else if (d.groupId) {
       groupId = d.groupId;

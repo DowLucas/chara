@@ -12,6 +12,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -29,6 +30,7 @@ import { runDiscoveryHandshake } from '@/lib/discovery';
 import { checkProtocolCompat } from '@/lib/protocol';
 import { signUpHref, updateDraft } from '@/lib/onboarding-draft';
 import { legacyHostedUrl } from '@/lib/legacy-hosted-url';
+import { matchPlaceholder } from '@/lib/placeholder-match';
 import { normalizeServerUrl } from '@/lib/server-url';
 import { fontBody, fontDisplay, fontMono, fontSize, spacing } from '@/lib/theme';
 import { makeStyles, useColors } from '@/lib/theme-context';
@@ -76,6 +78,9 @@ export default function JoinConfirmScreen() {
 
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [joining, setJoining] = useState(false);
+  // Which by-name member the user says they are: an id, null for "none of
+  // these", undefined until they choose.
+  const [picked, setPicked] = useState<string | null | undefined>(undefined);
 
   // Host for "on {host}" eyebrow and unreachable error.
   const host = useMemo(() => {
@@ -123,11 +128,20 @@ export default function JoinConfirmScreen() {
   // will fail.
   const accountUsable = !!account && !account.status;
 
+  // Offered only when the answer is used right away: on join, or carried
+  // through first-run sign-up. The add-server path comes back here afterwards.
+  const placeholders = (state.kind === 'ok' && state.preview.placeholders) || [];
+  const canPick = placeholders.length > 0 && (accountUsable || firstRun);
+  const claim =
+    picked === undefined ? matchPlaceholder(account?.user?.name, placeholders) : picked;
+  // Require an answer: skipping past the list would add them a second time.
+  const needsPick = canPick && claim === undefined;
+
   const onJoin = useCallback(async () => {
-    if (joining || !accountUsable || state.kind !== 'ok') return;
+    if (joining || needsPick || !accountUsable || state.kind !== 'ok') return;
     setJoining(true);
     try {
-      const group = await apiFor(serverUrl).joinGroupByToken(token);
+      const group = await apiFor(serverUrl).joinGroupByToken(token, claim ?? undefined);
       analytics.track('group_joined');
       router.replace(`/groups/${encodeURIComponent(serverUrl)}/${group.id}`);
     } catch (e: any) {
@@ -135,6 +149,16 @@ export default function JoinConfirmScreen() {
         // Already a member — treat as success.
         analytics.track('group_joined');
         router.replace('/(tabs)');
+        return;
+      }
+      if (e instanceof ApiError && e.status === 410) {
+        // Someone else claimed that spot first. Refresh the list and re-ask.
+        setPicked(undefined);
+        void loadPreview();
+        void showAlert({
+          title: t('joinConfirm.spotTakenTitle'),
+          message: t('joinConfirm.spotTakenBody'),
+        });
         return;
       }
       analytics.track('group_join_failed', { code: analytics.errorCode(e) });
@@ -145,7 +169,7 @@ export default function JoinConfirmScreen() {
     } finally {
       setJoining(false);
     }
-  }, [accountUsable, joining, serverUrl, state, t, token]);
+  }, [accountUsable, claim, joining, loadPreview, needsPick, serverUrl, state, t, token]);
 
   const onSignInToJoin = useCallback(async () => {
     if (state.kind !== 'ok') return;
@@ -173,7 +197,12 @@ export default function JoinConfirmScreen() {
     if (firstRun) {
       const draft = await updateDraft({
         intent: 'join',
-        invite: { serverUrl, token, groupName: state.preview.groupName },
+        invite: {
+          serverUrl,
+          token,
+          groupName: state.preview.groupName,
+          ...(claim ? { memberId: claim } : {}),
+        },
         // The invite's server is where the group lives, so it supersedes any
         // server picked earlier on the choice screen. Drop the stale one so
         // that screen stops advertising it.
@@ -187,7 +216,7 @@ export default function JoinConfirmScreen() {
     qs.set('mode', 'invite');
     qs.set('pendingInvite', `${serverUrl}/api/groups/join/${encodeURIComponent(token)}`);
     router.push(`/(auth)/add-server?${qs.toString()}`);
-  }, [account, firstRun, host, serverUrl, state, t, token]);
+  }, [account, claim, firstRun, host, serverUrl, state, t, token]);
 
   const onCancel = useCallback(() => {
     router.replace('/(tabs)');
@@ -228,12 +257,36 @@ export default function JoinConfirmScreen() {
               <Text style={styles.lockedNote}>{t('joinConfirm.incompatibleNote')}</Text>
             )}
 
+            {canPick && (
+              <View style={styles.picker} accessibilityRole="radiogroup">
+                <Text style={styles.pickerTitle}>{t('joinConfirm.whichOne')}</Text>
+                {[...placeholders, { id: null, name: t('joinConfirm.noneOfThese') }].map((p) => {
+                  const selected = claim === p.id;
+                  return (
+                    <TouchableOpacity
+                      key={p.id ?? 'none'}
+                      style={[styles.option, selected && styles.optionSelected]}
+                      onPress={() => setPicked(p.id)}
+                      activeOpacity={0.7}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: selected }}
+                    >
+                      <Text style={styles.optionLabel} numberOfLines={1}>
+                        {p.name}
+                      </Text>
+                      {selected && <Feather name="check" size={18} color={colors.graphite} />}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+
             <View style={styles.actions}>
               {accountUsable ? (
                 <TouchableOpacity
-                  style={[styles.primary, joining && styles.primaryDisabled]}
+                  style={[styles.primary, (joining || needsPick) && styles.primaryDisabled]}
                   onPress={onJoin}
-                  disabled={joining}
+                  disabled={joining || needsPick}
                   accessibilityRole="button"
                 >
                   <Text style={styles.primaryLabel}>
@@ -247,8 +300,9 @@ export default function JoinConfirmScreen() {
                 null
               ) : (
                 <TouchableOpacity
-                  style={styles.primary}
+                  style={[styles.primary, needsPick && styles.primaryDisabled]}
                   onPress={onSignInToJoin}
+                  disabled={needsPick}
                   accessibilityRole="button"
                 >
                   <Text style={styles.primaryLabel}>
@@ -345,6 +399,36 @@ const useStyles = makeStyles((colors) => ({
     fontSize: fontSize.body,
     color: colors.brick,
     marginBottom: spacing.s4,
+  },
+  picker: {
+    gap: spacing.s2,
+    marginBottom: spacing.s4,
+  },
+  pickerTitle: {
+    fontFamily: fontDisplay,
+    fontSize: fontSize.body,
+    color: colors.graphite,
+  },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.s2,
+    minHeight: 48,
+    paddingHorizontal: spacing.s4,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.ruleSoft,
+    backgroundColor: colors.paper,
+  },
+  optionSelected: {
+    borderColor: colors.graphite,
+  },
+  optionLabel: {
+    flexShrink: 1,
+    fontFamily: fontBody,
+    fontSize: fontSize.body,
+    color: colors.graphite,
   },
   actions: {
     gap: spacing.s3,

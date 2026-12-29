@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -678,9 +680,91 @@ func (h *GroupHandler) RegenerateInviteToken(w http.ResponseWriter, r *http.Requ
 	writeJSON(w, http.StatusOK, groupToResponse(group, h.isCurrencyLocked(r.Context(), group.ID)))
 }
 
+// AddMember handles POST /api/groups/{groupID}/members: adds someone by name
+// before they have an account, so expenses can include them right away. They
+// take over the row when they join (see JoinViaToken). Open to every member,
+// like the importer, which creates the same kind of placeholder.
+func (h *GroupHandler) AddMember(w http.ResponseWriter, r *http.Request) {
+	groupID := chi.URLParam(r, "groupID")
+	if _, ok := h.requireMember(w, r, groupID); !ok {
+		return
+	}
+	if err := requireGroupUnlocked(r.Context(), h.queries, groupID); err != nil {
+		if errors.Is(err, ErrGroupLocked) {
+			writeLockedError(w)
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "internal error")
+		return
+	}
+
+	var req struct {
+		Name string `json:"name"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	name := strings.TrimSpace(req.Name)
+	if name == "" {
+		writeError(w, http.StatusBadRequest, "name is required")
+		return
+	}
+	if err := validateText(name, maxDisplayNameLen, "name"); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	// Two members with the same name can't be told apart in a split, and the
+	// importer matches on it.
+	members, err := h.queries.ListGroupMembers(r.Context(), groupID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "internal error")
+		return
+	}
+	for _, m := range members {
+		if strings.EqualFold(strings.TrimSpace(m.Name), name) {
+			writeJSON(w, http.StatusConflict, map[string]string{
+				"code":  "member_name_taken",
+				"error": "someone in this group already has that name",
+			})
+			return
+		}
+	}
+
+	member, err := h.queries.CreateGroupMember(r.Context(), db.CreateGroupMemberParams{
+		ID:      ulid.New(),
+		GroupID: groupID,
+		Name:    name,
+		Role:    "member",
+		IsGhost: true,
+	})
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not add member")
+		return
+	}
+	writeJSON(w, http.StatusCreated, MemberResponse{
+		ID:       member.ID,
+		Name:     member.Name,
+		Role:     member.Role,
+		IsGhost:  member.IsGhost,
+		JoinedAt: member.JoinedAt.Time,
+	})
+}
+
 func (h *GroupHandler) JoinViaToken(w http.ResponseWriter, r *http.Request) {
 	token := chi.URLParam(r, "token")
 	claims := middleware.ClaimsFromContext(r.Context())
+
+	// The body is optional: member_id claims a placeholder someone added by
+	// name instead of joining as a new member. Older apps send no body.
+	var req struct {
+		MemberID string `json:"member_id"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
 
 	group, err := h.queries.GetGroupByInviteToken(r.Context(), token)
 	if err != nil {
@@ -730,14 +814,33 @@ func (h *GroupHandler) JoinViaToken(w http.ResponseWriter, r *http.Request) {
 	defer tx.Rollback(context.Background())
 	q := db.New(tx)
 
-	newMember, err := q.CreateGroupMember(r.Context(), db.CreateGroupMemberParams{
-		ID:      ulid.New(),
-		GroupID: group.ID,
-		UserID:  pgtype.Text{String: claims.UserID, Valid: true},
-		Name:    displayName,
-		Role:    "member",
-		IsGhost: false,
-	})
+	userID := pgtype.Text{String: claims.UserID, Valid: true}
+	var newMember db.GroupMember
+	if req.MemberID != "" {
+		newMember, err = q.ClaimGhostMember(r.Context(), db.ClaimGhostMemberParams{
+			ID:      req.MemberID,
+			GroupID: group.ID,
+			UserID:  userID,
+			Name:    displayName,
+		})
+		if errors.Is(err, pgx.ErrNoRows) {
+			// Not 409: the app treats that as "already a member" and success.
+			writeJSON(w, http.StatusGone, map[string]string{
+				"code":  "placeholder_unavailable",
+				"error": "that name is no longer available",
+			})
+			return
+		}
+	} else {
+		newMember, err = q.CreateGroupMember(r.Context(), db.CreateGroupMemberParams{
+			ID:      ulid.New(),
+			GroupID: group.ID,
+			UserID:  userID,
+			Name:    displayName,
+			Role:    "member",
+			IsGhost: false,
+		})
+	}
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "could not join group")
 		return

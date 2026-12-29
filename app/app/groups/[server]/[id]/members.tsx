@@ -20,15 +20,17 @@ import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { Text } from '@/components/Text';
 import { ActionSheet, openNativeActionSheet } from '@/components/ActionSheet';
+import { TextPromptModal } from '@/components/TextPromptModal';
 import { Feather } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useAccount } from '@/lib/accounts';
-import { apiFor, avatarImageSourceOn, GroupDetail, GroupMember } from '@/lib/api';
+import { ApiError, apiFor, avatarImageSourceOn, GroupDetail, GroupMember } from '@/lib/api';
 import { Avatar } from '@/components/Avatar';
-import { isPopupJustClosed } from '@/lib/popup-guard';
+import { isPopupJustClosed, markPopupClosed } from '@/lib/popup-guard';
 import { formatLeaveReasons } from '@/lib/group-settings';
 import { formatMinorUnits, formatDate } from '@/lib/i18n';
 import { initialsOf, makeNameShortener } from '@/lib/name';
+import { userErrorMessage } from '@/lib/user-error';
 import { fontDisplay, fontBody, fontMono, fontSize, spacing } from '@/lib/theme';
 import { makeStyles, useColors } from '@/lib/theme-context';
 
@@ -50,6 +52,9 @@ export default function GroupMembersScreen() {
   // trip, and a double tap would otherwise open two share sheets.
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Hidden when the app is newer than the server it's pointed at.
+  const [canAddByName, setCanAddByName] = useState(false);
+  const [addPromptOpen, setAddPromptOpen] = useState(false);
 
   const reload = useCallback(async () => {
     if (!id || !serverUrl) return;
@@ -66,11 +71,49 @@ export default function GroupMembersScreen() {
     void reload();
   }, [reload]);
 
+  useEffect(() => {
+    if (!serverUrl) return;
+    let cancelled = false;
+    api
+      .instanceInfo()
+      .then((info) => {
+        if (!cancelled) setCanAddByName(info.features.placeholder_members === true);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [serverUrl, api]);
+
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await reload();
     setRefreshing(false);
   }, [reload]);
+
+  function closeAddPrompt() {
+    markPopupClosed();
+    setAddPromptOpen(false);
+  }
+
+  async function addByName(name: string) {
+    closeAddPrompt();
+    try {
+      await api.addMember(id, name);
+      hapticSuccess();
+      await reload();
+    } catch (e) {
+      const taken =
+        e instanceof ApiError &&
+        (e.body as { code?: string } | null)?.code === 'member_name_taken';
+      showAlert({
+        title: t('members.addErrorTitle', { name }),
+        message: taken
+          ? t('members.nameTaken', { name })
+          : userErrorMessage(e, t('common.requestFailed')),
+      });
+    }
+  }
 
   async function copyInviteLink() {
     if (!group || sharing) return;
@@ -291,6 +334,24 @@ export default function GroupMembersScreen() {
             );
           })
         )}
+        {canAddByName && !group.is_locked && (
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() => {
+              if (isPopupJustClosed()) return;
+              setAddPromptOpen(true);
+            }}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+          >
+            <View style={styles.rowLeft}>
+              <View style={[styles.avatar, styles.avatarGhost]}>
+                <Feather name="plus" size={20} color={colors.graphite} />
+              </View>
+              <Text style={styles.addLabel}>{t('members.addByName')}</Text>
+            </View>
+          </TouchableOpacity>
+        )}
           </>
         )}
         </ContentContainer>
@@ -330,6 +391,15 @@ export default function GroupMembersScreen() {
         </TouchableOpacity>
         </ContentContainer>
       </View>
+      <TextPromptModal
+        visible={addPromptOpen}
+        title={t('members.addByName')}
+        placeholder={t('members.addNamePlaceholder')}
+        submitLabel={t('members.addSubmit')}
+        maxLength={80}
+        onSubmit={(name) => void addByName(name)}
+        onClose={closeAddPrompt}
+      />
       <ActionSheet
         visible={!!kickSheetFor}
         onClose={() => setKickSheetFor(null)}
@@ -414,6 +484,12 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: fontDisplay,
     fontSize: fontSize.displayS,
     letterSpacing: -0.4,
+    color: colors.graphite,
+  },
+  addLabel: {
+    flexShrink: 1,
+    fontFamily: fontBody,
+    fontSize: fontSize.bodyL,
     color: colors.graphite,
   },
   rowMeta: {
