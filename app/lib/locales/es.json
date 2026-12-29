@@ -492,6 +492,7 @@
     "archivePromptTitle": "¿Archivar {{name}}?",
     "edit": "Editar grupo",
     "emptyAddFirst": "Añadir primer gasto",
+    "emptyAddPeople": "Añadir personas",
     "emptyBodyImport": "Añade tu primer gasto o trae tus saldos desde otra app.",
     "emptyImport": "Importar desde otra app",
     "emptyTitle": "Aún no hay gastos",
@@ -896,6 +897,10 @@
     "shareMessage": "Únete a \"{{name}}\" en Chara: {{link}}"
   },
   "joinConfirm": {
+    "whichOne": "¿Cuál eres tú?",
+    "noneOfThese": "Ninguno de estos",
+    "spotTakenTitle": "Ese nombre se acaba de ocupar",
+    "spotTakenBody": "Elige otro o «Ninguno de estos».",
     "cancel": "Ahora no",
     "errorExpired": "Este enlace de invitación ya no es válido. Pide uno nuevo.",
     "errorGeneric": "No se pudo cargar esta invitación. Inténtalo de nuevo.",
@@ -955,6 +960,11 @@
     "termsOfService": "Términos del servicio"
   },
   "members": {
+    "addByName": "Añadir a alguien por nombre",
+    "addErrorTitle": "No se pudo añadir a {{name}}",
+    "addNamePlaceholder": "Nombre",
+    "addSubmit": "Añadir",
+    "nameTaken": "Ya hay alguien llamado {{name}} en este grupo.",
     "copiedLabel": "Enlace de invitación copiado",
     "copyLinkLabel": "Copiar enlace de invitación",
     "count": "miembros · {{count}}",

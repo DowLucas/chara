@@ -486,6 +486,7 @@
     "archivePromptTitle": "Archive {{name}}?",
     "edit": "Edit group",
     "emptyAddFirst": "Add first expense",
+    "emptyAddPeople": "Add people",
     "emptyBodyImport": "Add your first expense, or bring your balances over from another app.",
     "emptyImport": "Import from another app",
     "emptyTitle": "No expenses yet",
@@ -874,6 +875,10 @@
     "shareMessage": "Join \"{{name}}\" on Chara: {{link}}"
   },
   "joinConfirm": {
+    "whichOne": "Which one is you?",
+    "noneOfThese": "None of these",
+    "spotTakenTitle": "That name was just taken",
+    "spotTakenBody": "Pick another one, or choose \"None of these\".",
     "cancel": "Not now",
     "errorExpired": "This invite link is no longer valid. Ask for a fresh one.",
     "errorGeneric": "Couldn't load this invite. Try again.",
@@ -932,6 +937,11 @@
     "termsOfService": "Terms of Service"
   },
   "members": {
+    "addByName": "Add someone by name",
+    "addErrorTitle": "Couldn't add {{name}}",
+    "addNamePlaceholder": "Name",
+    "addSubmit": "Add",
+    "nameTaken": "Someone in this group is already called {{name}}.",
     "copiedLabel": "Invite link copied",
     "copyLinkLabel": "Copy invite link",
     "count": "members · {{count}}",

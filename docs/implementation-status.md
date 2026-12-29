@@ -664,6 +664,31 @@ on selfhost); `internal/wellknown` 1 (both modes); app-side `feature-server` 9.
 **Tests**: `internal/telemetry` 2 unit + 2 integration (exact payload, stable
 id, rejected ping); `internal/handler` 3 integration; `internal/config` 1.
 
+### Add people by name, claim the spot on join ✅
+
+A group is usable before anyone else has installed the app.
+
+- `POST /api/groups/{groupID}/members` creates a placeholder (`is_ghost`), any
+  member may call it. 409 `member_name_taken` on a duplicate name.
+- The invite preview returns unclaimed `placeholders: [{id, name}]`, visible to
+  anyone holding the link. `POST /api/groups/join/{token}` takes an optional
+  `member_id`; claiming keeps the member row, so expenses and balances carry
+  over. 410 `placeholder_unavailable` when it is gone (409 means "already a
+  member" to the app).
+- Rows left by deleted accounts are also `is_ghost` but are never claimable
+  (filtered on role and on having a `member_joined` event).
+- Removing a placeholder does not rotate the invite link.
+- `features.placeholder_members`; no protocol bump, no migration.
+- App: "Add someone by name" on the members screen, "Add people" on an empty
+  solo group, "Which one is you?" on the join screen, carried through first-run
+  sign-up in the onboarding draft.
+
+**Not built**: merging members who already joined as duplicates, undoing a
+wrong claim, renaming a placeholder.
+
+**Tests**: `internal/handler` 4 integration; app-side `placeholder-match` 2,
+`onboarding-setup` +1. Not run on a device.
+
 ---
 
 ## Integration test coverage

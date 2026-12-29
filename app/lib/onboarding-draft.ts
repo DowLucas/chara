@@ -14,7 +14,8 @@ export type OnboardingDraft = {
   name?: string;
   intent?: 'create' | 'join';
   group?: { name: string; currency: string; color: string | null };
-  invite?: { serverUrl: string; token: string; groupName: string };
+  // `memberId` is the placeholder the user said is them, claimed on join.
+  invite?: { serverUrl: string; token: string; groupName: string; memberId?: string };
   // A self-host server picked on the choice screen. Orthogonal to `intent`:
   // it says where to sign up, not what to do there.
   serverUrl?: string;

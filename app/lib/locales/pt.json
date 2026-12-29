@@ -492,6 +492,7 @@
     "archivePromptTitle": "Arquivar {{name}}?",
     "edit": "Editar grupo",
     "emptyAddFirst": "Adicionar primeira despesa",
+    "emptyAddPeople": "Adicionar pessoas",
     "emptyBodyImport": "Adicione sua primeira despesa, ou traga seus saldos de outro app.",
     "emptyImport": "Importar de outro app",
     "emptyTitle": "Nenhuma despesa ainda",
@@ -896,6 +897,10 @@
     "shareMessage": "Entre em \"{{name}}\" no Chara: {{link}}"
   },
   "joinConfirm": {
+    "whichOne": "Qual destes é você?",
+    "noneOfThese": "Nenhum destes",
+    "spotTakenTitle": "Esse nome acabou de ser escolhido",
+    "spotTakenBody": "Escolha outro ou \"Nenhum destes\".",
     "cancel": "Agora não",
     "errorExpired": "Este link de convite não é mais válido. Peça um novo.",
     "errorGeneric": "Não foi possível carregar este convite. Tente de novo.",
@@ -955,6 +960,11 @@
     "termsOfService": "Termos de Serviço"
   },
   "members": {
+    "addByName": "Adicionar alguém pelo nome",
+    "addErrorTitle": "Não foi possível adicionar {{name}}",
+    "addNamePlaceholder": "Nome",
+    "addSubmit": "Adicionar",
+    "nameTaken": "Já existe alguém chamado {{name}} neste grupo.",
     "copiedLabel": "Ligação de convite copiada",
     "copyLinkLabel": "Copiar ligação de convite",
     "count": "membros · {{count}}",

@@ -979,6 +979,9 @@ export interface InstanceFeatures {
    *  predating the feature, and false on every self-hosted instance, which
    *  the app treats as unsupported so the row never appears. */
   feedback?: boolean;
+  /** POST /api/groups/{id}/members (add someone by name) is available.
+   *  Optional — absent on backends predating the feature. */
+  placeholder_members?: boolean;
 }
 
 export interface InstanceInfo {
@@ -1598,6 +1601,13 @@ function buildApi(serverUrl: string) {
       requestOn<void>(serverUrl, `/api/groups/${groupId}/members/${memberId}`, {
         method: 'DELETE',
       }),
+    /** Add someone by name before they have an account. 409
+     *  `member_name_taken` when the group already has that name. */
+    addMember: (groupId: string, name: string) =>
+      requestOn<GroupMember>(serverUrl, `/api/groups/${groupId}/members`, {
+        method: 'POST',
+        body: JSON.stringify({ name }),
+      }),
     getMemberCanLeave: (groupId: string, memberId: string) =>
       requestOn<CanLeaveResponse>(
         serverUrl,
@@ -1605,9 +1615,12 @@ function buildApi(serverUrl: string) {
       ),
 
     // Invites
-    joinGroupByToken: (token: string) =>
+    /** `memberId` claims a placeholder from the invite preview instead of
+     *  joining as a new member; 410 when it is no longer available. */
+    joinGroupByToken: (token: string, memberId?: string) =>
       requestOn<GroupDetail>(serverUrl, `/api/groups/join/${encodeURIComponent(token)}`, {
         method: 'POST',
+        ...(memberId ? { body: JSON.stringify({ member_id: memberId }) } : {}),
       }),
     /** Fetch the canonical shareable invite URL for a group. The backend
      *  returns `{ invite_url: 'https://<host>/i/<token>' }` — both QR and
@@ -1913,6 +1926,9 @@ export type InvitePreview =
       serverName: string;
       serverHost: string;
       inviterName: string | null;
+      /** Members added by name that nobody has claimed yet. Absent on
+       *  backends predating the feature. */
+      placeholders?: { id: string; name: string }[];
     }
   | { state: 'expired' | 'not_found' | 'archived' | 'deleted' | 'rate_limited' | string };
 

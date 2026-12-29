@@ -492,6 +492,7 @@
     "archivePromptTitle": "Archiver {{name}} ?",
     "edit": "Modifier le groupe",
     "emptyAddFirst": "Ajouter la première dépense",
+    "emptyAddPeople": "Ajouter des personnes",
     "emptyBodyImport": "Ajoute ta première dépense, ou récupère tes soldes depuis une autre appli.",
     "emptyImport": "Importer depuis une autre appli",
     "emptyTitle": "Pas encore de dépenses",
@@ -896,6 +897,10 @@
     "shareMessage": "Rejoins « {{name}} » sur Chara : {{link}}"
   },
   "joinConfirm": {
+    "whichOne": "Lequel de ces noms est le tien ?",
+    "noneOfThese": "Aucun de ceux-là",
+    "spotTakenTitle": "Ce nom vient d'être pris",
+    "spotTakenBody": "Choisis-en un autre, ou « Aucun de ceux-là ».",
     "cancel": "Pas maintenant",
     "errorExpired": "Ce lien d'invitation n'est plus valide. Demandes-en un nouveau.",
     "errorGeneric": "Impossible de charger cette invitation. Réessaie.",
@@ -955,6 +960,11 @@
     "termsOfService": "Conditions d'utilisation"
   },
   "members": {
+    "addByName": "Ajouter quelqu'un par son nom",
+    "addErrorTitle": "Impossible d'ajouter {{name}}",
+    "addNamePlaceholder": "Nom",
+    "addSubmit": "Ajouter",
+    "nameTaken": "Quelqu'un s'appelle déjà {{name}} dans ce groupe.",
     "copiedLabel": "Lien d'invitation copié",
     "copyLinkLabel": "Copier le lien d'invitation",
     "count": "membres · {{count}}",

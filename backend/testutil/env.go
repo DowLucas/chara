@@ -73,7 +73,8 @@ func (e *Env) AuthRequest(t *testing.T, method, path, body, token string) *http.
 		require.NoError(t, err)
 		req.Header.Set("Content-Type", "application/json")
 	} else {
-		req, err = http.NewRequest(method, path, nil)
+		// NoBody, not nil: a real server never hands a handler a nil Body.
+		req, err = http.NewRequest(method, path, http.NoBody)
 		require.NoError(t, err)
 	}
 	req.Header.Set("Authorization", "Bearer "+token)

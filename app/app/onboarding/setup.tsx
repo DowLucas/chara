@@ -49,12 +49,22 @@ export default function OnboardingSetupScreen() {
       },
       createGroup: (name, currency) => api.createGroup(name, currency),
       setGroupColor: (groupId, color) => setGroupColorOverride(serverUrl, groupId, color),
-      joinGroup: (token) =>
-        api.joinGroupByToken(token).catch((e) => {
-          // Already a member counts as joined.
-          if (e instanceof ApiError && e.status === 409) return null;
-          throw e;
-        }),
+      joinGroup: (token, memberId) =>
+        api
+          .joinGroupByToken(token, memberId)
+          .catch((e) => {
+            // The spot they picked before signing up was taken meanwhile. A
+            // retry could never succeed, so join as a new member instead.
+            if (memberId && e instanceof ApiError && e.status === 410) {
+              return api.joinGroupByToken(token);
+            }
+            throw e;
+          })
+          .catch((e) => {
+            // Already a member counts as joined.
+            if (e instanceof ApiError && e.status === 409) return null;
+            throw e;
+          }),
       save: saveDraft,
     };
   }, [serverUrl, updateAccount]);

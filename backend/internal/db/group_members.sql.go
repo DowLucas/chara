@@ -12,20 +12,42 @@ import (
 )
 
 const claimGhostMember = `-- name: ClaimGhostMember :one
-UPDATE group_members
-SET user_id  = $2,
-    is_ghost = FALSE
-WHERE id = $1 AND is_ghost = TRUE
-RETURNING id, group_id, user_id, name, role, is_ghost, joined_at, removed_at
+UPDATE group_members gm
+SET user_id   = $1,
+    name      = COALESCE(NULLIF($2::text, ''), gm.name),
+    is_ghost  = FALSE,
+    joined_at = NOW()
+WHERE gm.id = $3
+  AND gm.group_id = $4
+  AND gm.is_ghost
+  AND gm.role = 'member'
+  AND gm.removed_at IS NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM activity a
+      WHERE a.group_id = gm.group_id
+        AND a.event_type = 'member_joined'
+        AND a.entity_id = gm.id
+  )
+RETURNING gm.id, gm.group_id, gm.user_id, gm.name, gm.role, gm.is_ghost, gm.joined_at, gm.removed_at
 `
 
 type ClaimGhostMemberParams struct {
-	ID     string      `db:"id" json:"id"`
-	UserID pgtype.Text `db:"user_id" json:"user_id"`
+	UserID  pgtype.Text `db:"user_id" json:"user_id"`
+	Name    string      `db:"name" json:"name"`
+	ID      string      `db:"id" json:"id"`
+	GroupID string      `db:"group_id" json:"group_id"`
 }
 
+// Turns a placeholder into the joining user, keeping the row (and so every
+// expense, split and settlement that points at it). No row means it is not
+// claimable, or someone else got there first.
 func (q *Queries) ClaimGhostMember(ctx context.Context, arg ClaimGhostMemberParams) (GroupMember, error) {
-	row := q.db.QueryRow(ctx, claimGhostMember, arg.ID, arg.UserID)
+	row := q.db.QueryRow(ctx, claimGhostMember,
+		arg.UserID,
+		arg.Name,
+		arg.ID,
+		arg.GroupID,
+	)
 	var i GroupMember
 	err := row.Scan(
 		&i.ID,
@@ -161,6 +183,51 @@ func (q *Queries) GetGroupMemberIncludingRemoved(ctx context.Context, id string)
 		&i.RemovedAt,
 	)
 	return i, err
+}
+
+const listClaimablePlaceholders = `-- name: ListClaimablePlaceholders :many
+SELECT gm.id, gm.name FROM group_members gm
+WHERE gm.group_id = $1
+  AND gm.is_ghost
+  AND gm.role = 'member'
+  AND gm.removed_at IS NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM activity a
+      WHERE a.group_id = gm.group_id
+        AND a.event_type = 'member_joined'
+        AND a.entity_id = gm.id
+  )
+ORDER BY gm.joined_at ASC
+`
+
+type ListClaimablePlaceholdersRow struct {
+	ID   string `db:"id" json:"id"`
+	Name string `db:"name" json:"name"`
+}
+
+// Members added by name that nobody has claimed yet, offered to people joining
+// by invite link. is_ghost alone is not enough: deleting an account also
+// ghosts its rows, keeping their role and name. Those are filtered out by role
+// (a deleted owner) and by the member_joined event a real member always has.
+// Keep the conditions in step with ClaimGhostMember.
+func (q *Queries) ListClaimablePlaceholders(ctx context.Context, groupID string) ([]ListClaimablePlaceholdersRow, error) {
+	rows, err := q.db.Query(ctx, listClaimablePlaceholders, groupID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListClaimablePlaceholdersRow{}
+	for rows.Next() {
+		var i ListClaimablePlaceholdersRow
+		if err := rows.Scan(&i.ID, &i.Name); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listGroupMembers = `-- name: ListGroupMembers :many

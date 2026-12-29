@@ -52,6 +52,12 @@ describe('runSetup', () => {
     expect(r).toEqual({ kind: 'done', intent: 'create', groupId: 'g1', outcome: 'created' });
   });
 
+  it('join path: claims the spot picked before sign-up', async () => {
+    const { deps } = fakeDeps();
+    await runSetup({ ...joinDraft, invite: { ...joinDraft.invite!, memberId: 'm1' } }, deps);
+    expect(deps.joinGroup).toHaveBeenCalledWith('tok', 'm1');
+  });
+
   it('keeps an existing server-side name', async () => {
     const { deps } = fakeDeps({ getMyName: jest.fn(async () => 'Existing') });
     await runSetup(createDraft(), deps);
@@ -78,7 +84,7 @@ describe('runSetup', () => {
   it('join path joins by token', async () => {
     const { deps } = fakeDeps();
     const r = await runSetup(joinDraft, deps);
-    expect(deps.joinGroup).toHaveBeenCalledWith('tok');
+    expect(deps.joinGroup).toHaveBeenCalledWith('tok', undefined);
     expect(r).toEqual({ kind: 'done', intent: 'join', groupId: 'g2', outcome: 'joined' });
   });
 

@@ -82,6 +82,9 @@ type previewResolved struct {
 	ServerName  string
 	ServerHost  string
 	Token       string // only set for ok/locked, used by landing-page chara:// link
+	// Placeholders are the unclaimed by-name members, so the joiner can say
+	// which one they are. JSON only; the landing page does not render names.
+	Placeholders []db.ListClaimablePlaceholdersRow
 }
 
 // resolveInvite looks up the group by invite token and returns the resolved
@@ -127,6 +130,11 @@ func (h *InviteHandler) resolveInvite(ctx context.Context, token string) (previe
 		return out, fmt.Errorf("count group members: %w", err)
 	}
 	out.MemberCount = count
+
+	out.Placeholders, err = h.queries.ListClaimablePlaceholders(ctx, group.ID)
+	if err != nil {
+		return out, fmt.Errorf("list claimable placeholders: %w", err)
+	}
 
 	if group.InviteTokenCreatedByUserID.Valid {
 		// Best effort — if the creator has been deleted (ON DELETE SET NULL
@@ -176,6 +184,8 @@ func (h *InviteHandler) Preview(w http.ResponseWriter, r *http.Request) {
 			"memberCount": resolved.MemberCount,
 			"serverName":  resolved.ServerName,
 			"serverHost":  resolved.ServerHost,
+			// [{id, name}]; the app sends the chosen id back as member_id.
+			"placeholders": resolved.Placeholders,
 		}
 		if resolved.InviterName != "" {
 			body["inviterName"] = resolved.InviterName

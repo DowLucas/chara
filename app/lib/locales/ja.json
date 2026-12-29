@@ -486,6 +486,7 @@
     "archivePromptTitle": "{{name}}をアーカイブしますか？",
     "edit": "グループを編集",
     "emptyAddFirst": "最初の支出を追加",
+    "emptyAddPeople": "メンバーを追加",
     "emptyBodyImport": "最初の支出を追加するか、別のアプリから残高を引き継ぎましょう。",
     "emptyImport": "別のアプリからインポート",
     "emptyTitle": "支出なし",
@@ -874,6 +875,10 @@
     "shareMessage": "Charaで「{{name}}」に参加しよう：{{link}}"
   },
   "joinConfirm": {
+    "whichOne": "あなたはどれですか？",
+    "noneOfThese": "この中にいない",
+    "spotTakenTitle": "その名前はたった今選ばれました",
+    "spotTakenBody": "別の名前か「この中にいない」を選んでください。",
     "cancel": "今はしない",
     "errorExpired": "この招待リンクは無効になりました。新しいリンクを依頼してください。",
     "errorGeneric": "この招待を読み込めませんでした。もう一度お試しください。",
@@ -932,6 +937,11 @@
     "termsOfService": "利用規約"
   },
   "members": {
+    "addByName": "名前でメンバーを追加",
+    "addErrorTitle": "{{name}}さんを追加できませんでした",
+    "addNamePlaceholder": "名前",
+    "addSubmit": "追加",
+    "nameTaken": "このグループにはすでに{{name}}さんがいます。",
     "copiedLabel": "招待リンクをコピーしました",
     "copyLinkLabel": "招待リンクをコピー",
     "count": "メンバー · {{count}}",

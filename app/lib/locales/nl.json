@@ -486,6 +486,7 @@
     "archivePromptTitle": "{{name}} archiveren?",
     "edit": "Groep bewerken",
     "emptyAddFirst": "Eerste uitgave toevoegen",
+    "emptyAddPeople": "Mensen toevoegen",
     "emptyBodyImport": "Voeg je eerste uitgave toe, of neem je saldi mee uit een andere app.",
     "emptyImport": "Importeren uit een andere app",
     "emptyTitle": "Nog geen uitgaven",
@@ -874,6 +875,10 @@
     "shareMessage": "Word lid van \"{{name}}\" op Chara: {{link}}"
   },
   "joinConfirm": {
+    "whichOne": "Wie van deze ben jij?",
+    "noneOfThese": "Geen van deze",
+    "spotTakenTitle": "Die naam is net gekozen",
+    "spotTakenBody": "Kies een andere, of \"Geen van deze\".",
     "cancel": "Niet nu",
     "errorExpired": "Deze uitnodigingslink is niet meer geldig. Vraag om een nieuwe.",
     "errorGeneric": "Kon deze uitnodiging niet laden. Probeer het opnieuw.",
@@ -932,6 +937,11 @@
     "termsOfService": "Servicevoorwaarden"
   },
   "members": {
+    "addByName": "Iemand op naam toevoegen",
+    "addErrorTitle": "Kon {{name}} niet toevoegen",
+    "addNamePlaceholder": "Naam",
+    "addSubmit": "Toevoegen",
+    "nameTaken": "Er is al iemand met de naam {{name}} in deze groep.",
     "copiedLabel": "Uitnodigingslink gekopieerd",
     "copyLinkLabel": "Uitnodigingslink kopiëren",
     "count": "leden · {{count}}",

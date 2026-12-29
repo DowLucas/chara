@@ -486,6 +486,7 @@
     "archivePromptTitle": "Arkistoidaanko {{name}}?",
     "edit": "Muokkaa ryhmää",
     "emptyAddFirst": "Lisää ensimmäinen kulu",
+    "emptyAddPeople": "Lisää ihmisiä",
     "emptyBodyImport": "Lisää ensimmäinen kulusi tai tuo saldosi toisesta sovelluksesta.",
     "emptyImport": "Tuo toisesta sovelluksesta",
     "emptyTitle": "Ei vielä kuluja",
@@ -874,6 +875,10 @@
     "shareMessage": "Liity ryhmään ”{{name}}” Charassa: {{link}}"
   },
   "joinConfirm": {
+    "whichOne": "Kuka näistä olet?",
+    "noneOfThese": "En kukaan näistä",
+    "spotTakenTitle": "Nimi ehdittiin juuri varata",
+    "spotTakenBody": "Valitse toinen tai ”En kukaan näistä”.",
     "cancel": "Ei nyt",
     "errorExpired": "Tämä kutsulinkki ei ole enää voimassa. Pyydä uusi.",
     "errorGeneric": "Kutsua ei voitu ladata. Yritä uudelleen.",
@@ -932,6 +937,11 @@
     "termsOfService": "Käyttöehdot"
   },
   "members": {
+    "addByName": "Lisää joku nimellä",
+    "addErrorTitle": "Lisääminen epäonnistui: {{name}}",
+    "addNamePlaceholder": "Nimi",
+    "addSubmit": "Lisää",
+    "nameTaken": "Ryhmässä on jo {{name}}.",
     "copiedLabel": "Kutsulinkki kopioitu",
     "copyLinkLabel": "Kopioi kutsulinkki",
     "count": "jäseniä · {{count}}",
